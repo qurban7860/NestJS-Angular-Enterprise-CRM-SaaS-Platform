@@ -22,9 +22,8 @@ const createRepository = (contact: Contact | null) => {
   > = jest.fn();
   findContactById.mockResolvedValue(contact);
 
-  const saveContact: jest.MockedFunction<
-    ICRMRepository['saveContact']
-  > = jest.fn();
+  const saveContact: jest.MockedFunction<ICRMRepository['saveContact']> =
+    jest.fn();
   saveContact.mockResolvedValue(undefined);
 
   return {
