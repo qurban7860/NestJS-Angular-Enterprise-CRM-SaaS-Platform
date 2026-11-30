@@ -12,9 +12,22 @@ export class PrismaTaskRepository implements ITaskRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string): Promise<Task | null> {
-    const raw = await this.prisma.task.findUnique({ 
+    const raw = await this.prisma.task.findUnique({
       where: { id },
-      include: { 
+      include: {
+        assignee: true,
+        contact: { select: { id: true, firstName: true, lastName: true } },
+        deal: { select: { id: true, title: true } }
+      }
+    });
+    if (!raw) return null;
+    return this.mapToTask(raw);
+  }
+
+  async findByIdForOrganization(id: string, orgId: string): Promise<Task | null> {
+    const raw = await this.prisma.task.findFirst({
+      where: { id, orgId },
+      include: {
         assignee: true,
         contact: { select: { id: true, firstName: true, lastName: true } },
         deal: { select: { id: true, title: true } }

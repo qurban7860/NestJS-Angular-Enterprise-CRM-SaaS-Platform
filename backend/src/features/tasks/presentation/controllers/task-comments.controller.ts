@@ -1,11 +1,32 @@
-import { Controller, Post, Body, Get, Param, ParseUUIDPipe, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { CreateTaskCommentUseCase } from '../../application/use-cases/create-comment.use-case';
 import { ListTaskCommentsUseCase } from '../../application/use-cases/list-comments.use-case';
-import { CreateCommentDto, CommentResponseDto } from '../../application/dtos/comment.dto';
+import {
+  CreateCommentDto,
+  CommentResponseDto,
+} from '../../application/dtos/comment.dto';
 import { CurrentUser } from '../../../../core/presentation/decorators/current-user.decorator';
 import { PermissionsGuard } from '../../../rbac/presentation/guards/permissions.guard';
 import { RequirePermissions } from '../../../rbac/presentation/decorators/require-permissions.decorator';
+
+interface AuthenticatedUser {
+  id: string;
+  orgId: string;
+}
 
 @ApiTags('Task Comments')
 @ApiBearerAuth()
@@ -21,8 +42,14 @@ export class TaskCommentsController {
   @RequirePermissions('tasks:read')
   @ApiOperation({ summary: 'List all comments for a task' })
   @ApiResponse({ status: 200, type: [CommentResponseDto] })
-  async findAll(@Param('taskId', ParseUUIDPipe) taskId: string) {
-    const result = await this.listCommentsUseCase.execute(taskId);
+  async findAll(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    const result = await this.listCommentsUseCase.execute({
+      taskId,
+      orgId: user.orgId,
+    });
     if (result.isFailure) {
       throw result.error;
     }
@@ -36,10 +63,11 @@ export class TaskCommentsController {
   async create(
     @Param('taskId', ParseUUIDPipe) taskId: string,
     @Body() dto: CreateCommentDto,
-    @CurrentUser() user: any,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
     const result = await this.createCommentUseCase.execute({
       taskId,
+      orgId: user.orgId,
       authorId: user.id,
       content: dto.content,
     });

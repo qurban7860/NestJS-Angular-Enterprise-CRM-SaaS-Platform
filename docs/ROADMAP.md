@@ -1,6 +1,6 @@
 # Engineering Roadmap
 
-Last reviewed: 2026-11-28
+Last reviewed: 2026-11-30
 
 ## Scope
 
@@ -10,15 +10,16 @@ Strengthen this existing NestJS + Angular multi-tenant CRM platform as a credibl
 
 - [x] Add a GitHub Actions workflow for a clean backend dependency install, NestJS build, and unit tests.
 - [x] Confirm the hosted workflow run succeeds after the unit-test corrections.
-- [ ] Validate the incremental, non-mutating lint check on a PR that changes TypeScript source.
+- [x] Validate the incremental, non-mutating lint check on a PR that changes TypeScript source.
 - [ ] Reduce the repository-wide lint baseline before switching CI to full-source lint.
 
-Status: the default-branch build and unit-test baseline is green. The first full-source lint attempt failed on existing violations; the incremental lint gate is now in place. This run adds TypeScript source tests so the next hosted run can validate the gate rather than skip it.
+Status: default-branch CI run #8 passed dependency installation, Prisma generation, the NestJS build, unit tests, and an actual changed-file ESLint execution. Full-source lint remains a documented cleanup item.
 
 ## Milestone 2 — Multi-tenant isolation regression tests
 
-- [ ] Verify organization-scoped contact lookup at the Prisma query boundary and application use-case layer (implementation and regression specs added in PR #1; hosted validation pending).
-- [ ] Extend equivalent coverage to deals, companies, tasks, and cross-organization references.
+- [x] Verify organization-scoped contact lookup at the Prisma query boundary and application use-case layer (merged in PR #1 and validated by hosted CI).
+- [ ] Extend equivalent coverage to deal lookups and cross-organization references.
+- [ ] Complete task lookup authorization coverage outside the task-comment endpoints.
 - [ ] Add database-backed integration tests proving that one organization's users cannot read or mutate another organization's records.
 
 Acceptance criteria: a user from organization A cannot read or mutate organization B's records; valid same-organization operations continue to work.
@@ -68,7 +69,15 @@ The incremental lint workflow ran on a documentation/configuration-only PR updat
 
 ## CI findings (2026-11-28)
 
-The current PR adds organization-scoped contact retrieval at the Prisma query boundary and regression tests for cross-organization contact reads, updates, and deletes. The next hosted run must verify the NestJS build, all unit tests, and incremental lint against the changed TypeScript files before this milestone is marked complete.
+The merged PR #1 adds organization-scoped contact retrieval at the Prisma query boundary and regression tests for cross-organization contact reads, updates, and deletes. Hosted validation completed successfully in run #7.
+
+## Security review (2026-11-30)
+
+A review found that task-comment read and create operations checked permissions but did not verify that the parent task belonged to the authenticated user's organization. The task repository exposed only an ID-only lookup, and the comments controller did not pass the authenticated organization into either use case.
+
+The current PR adds an explicit `findByIdForOrganization` repository query (`id` + `orgId`), passes the authenticated organization through both comment endpoints, rejects missing, foreign, and soft-deleted tasks before reading or creating comments, and adds regression tests for the Prisma query and both use-case denial paths. Hosted validation is pending.
+
+Deal lookup still uses an ID-only repository query followed by an application-layer organization check; it remains a separate defense-in-depth follow-up.
 
 ## Audit baseline (2026-11-23)
 
