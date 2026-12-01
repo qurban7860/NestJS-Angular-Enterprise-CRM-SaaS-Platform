@@ -7,14 +7,50 @@ import { ITaskRepository } from '../../domain/repositories/task.repository.inter
 import { Task } from '../../domain/entities/task.entity';
 import { PrismaService } from '../../../../core/infrastructure/prisma/prisma.service';
 
+interface TaskRecord {
+  id: string;
+  title: string;
+  description: string | null;
+  status: string;
+  priority: string;
+  orgId: string;
+  assigneeId: string | null;
+  creatorId: string;
+  dueDate: Date | null;
+  completedAt: Date | null;
+  contactId: string | null;
+  dealId: string | null;
+  tags: string[];
+  isDeleted: boolean;
+  version: number;
+  createdAt: Date;
+  updatedAt: Date;
+  assignee?: unknown;
+  contact?: unknown;
+  deal?: unknown;
+}
+
 @Injectable()
 export class PrismaTaskRepository implements ITaskRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string): Promise<Task | null> {
-    const raw = await this.prisma.task.findUnique({ 
+    const raw = await this.prisma.task.findUnique({
       where: { id },
-      include: { 
+      include: {
+        assignee: true,
+        contact: { select: { id: true, firstName: true, lastName: true } },
+        deal: { select: { id: true, title: true } }
+      }
+    });
+    if (!raw) return null;
+    return this.mapToTask(raw);
+  }
+
+  async findByIdForOrganization(id: string, orgId: string): Promise<Task | null> {
+    const raw = await this.prisma.task.findFirst({
+      where: { id, orgId },
+      include: {
         assignee: true,
         contact: { select: { id: true, firstName: true, lastName: true } },
         deal: { select: { id: true, title: true } }
@@ -71,7 +107,7 @@ export class PrismaTaskRepository implements ITaskRepository {
     return raws.map(raw => this.mapToTask(raw));
   }
 
-  private mapToTask(raw: any): Task {
+  private mapToTask(raw: TaskRecord): Task {
     const task = Task.create({
       title: raw.title,
       description: raw.description || undefined,
