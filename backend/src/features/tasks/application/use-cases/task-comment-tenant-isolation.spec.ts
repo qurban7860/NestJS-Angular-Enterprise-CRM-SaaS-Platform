@@ -63,6 +63,60 @@ describe('task comment tenant isolation', () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it('does not list comments for a soft-deleted task', async () => {
+    const findByIdForOrganization = jest
+      .fn()
+      .mockResolvedValue({ isDeleted: true });
+    const findByTaskId = jest.fn();
+    const taskRepo = {
+      findByIdForOrganization,
+    } as unknown as ITaskRepository;
+    const commentRepo = {
+      findByTaskId,
+    } as unknown as ITaskCommentRepository;
+
+    const result = await new ListTaskCommentsUseCase(
+      commentRepo,
+      taskRepo,
+    ).execute({
+      taskId,
+      orgId: callerOrgId,
+    });
+
+    expect(result.isFailure).toBe(true);
+    expect(findByTaskId).not.toHaveBeenCalled();
+  });
+
+  it('does not create comments for a soft-deleted task', async () => {
+    const findByIdForOrganization = jest
+      .fn()
+      .mockResolvedValue({ isDeleted: true });
+    const save = jest.fn();
+    const notify = jest.fn();
+    const taskRepo = {
+      findByIdForOrganization,
+    } as unknown as ITaskRepository;
+    const commentRepo = {
+      save,
+    } as unknown as ITaskCommentRepository;
+    const notificationService = { notify } as unknown as NotificationService;
+
+    const result = await new CreateTaskCommentUseCase(
+      commentRepo,
+      taskRepo,
+      notificationService,
+    ).execute({
+      taskId,
+      orgId: callerOrgId,
+      authorId: 'user-from-org-a',
+      content: 'Comment on deleted task',
+    });
+
+    expect(result.isFailure).toBe(true);
+    expect(save).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('allows comment listing for a non-deleted task in the caller organization', async () => {
     const task = { isDeleted: false } as Task;
     const findByIdForOrganization = jest.fn().mockResolvedValue(task);

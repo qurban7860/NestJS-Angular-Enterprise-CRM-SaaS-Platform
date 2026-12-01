@@ -6,6 +6,7 @@ export type NotificationType =
   | 'TASK_COMPLETED'
   | 'TASK_OVERDUE'
   | 'DEAL_STAGE_CHANGED'
+  | 'COMMENT_ADDED'
   | 'SYSTEM';
 export type NotificationChannel = 'IN_APP' | 'EMAIL' | 'BOTH';
 

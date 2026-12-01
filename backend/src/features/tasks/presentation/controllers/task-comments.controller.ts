@@ -22,6 +22,7 @@ import {
 import { CurrentUser } from '../../../../core/presentation/decorators/current-user.decorator';
 import { PermissionsGuard } from '../../../rbac/presentation/guards/permissions.guard';
 import { RequirePermissions } from '../../../rbac/presentation/decorators/require-permissions.decorator';
+import { BusinessException } from '../../../../core/application/exceptions/business.exception';
 
 interface AuthenticatedUser {
   id: string;
@@ -51,7 +52,7 @@ export class TaskCommentsController {
       orgId: user.orgId,
     });
     if (result.isFailure) {
-      throw result.error;
+      throw new BusinessException(result.error!);
     }
     return result.getValue();
   }
@@ -73,7 +74,7 @@ export class TaskCommentsController {
     });
 
     if (result.isFailure) {
-      throw result.error;
+      throw new BusinessException(result.error!);
     }
     return result.getValue();
   }

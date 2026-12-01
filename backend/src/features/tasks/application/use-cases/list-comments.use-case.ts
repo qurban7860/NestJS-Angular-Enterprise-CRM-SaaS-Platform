@@ -12,9 +12,10 @@ export interface ListTaskCommentsRequest {
 }
 
 @Injectable()
-export class ListTaskCommentsUseCase
-  implements UseCase<ListTaskCommentsRequest, CommentResponseDto[]>
-{
+export class ListTaskCommentsUseCase implements UseCase<
+  ListTaskCommentsRequest,
+  CommentResponseDto[]
+> {
   constructor(
     @Inject('ITaskCommentRepository')
     private readonly commentRepo: ITaskCommentRepository,
@@ -31,9 +32,7 @@ export class ListTaskCommentsUseCase
     );
 
     if (!task || task.isDeleted) {
-      return Result.fail<CommentResponseDto[]>(
-        'Task not found or access denied',
-      );
+      return Result.fail<CommentResponseDto[]>('Task not found or access denied');
     }
 
     const comments = await this.commentRepo.findByTaskId(request.taskId);

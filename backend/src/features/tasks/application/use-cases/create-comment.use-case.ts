@@ -4,7 +4,7 @@ import { Result } from '../../../../core/domain/base/result';
 import type { ITaskCommentRepository } from '../../domain/repositories/task-comment.repository.interface';
 import { TaskComment } from '../../domain/entities/task-comment.entity';
 import type { ITaskRepository } from '../../domain/repositories/task.repository.interface';
-import { CreateCommentDto, CommentResponseDto } from '../dtos/comment.dto';
+import { CommentResponseDto } from '../dtos/comment.dto';
 import { NotificationService } from '../../../notifications/application/services/notification.service';
 
 export interface CreateTaskCommentRequest {
@@ -15,9 +15,10 @@ export interface CreateTaskCommentRequest {
 }
 
 @Injectable()
-export class CreateTaskCommentUseCase
-  implements UseCase<CreateTaskCommentRequest, CommentResponseDto>
-{
+export class CreateTaskCommentUseCase implements UseCase<
+  CreateTaskCommentRequest,
+  CommentResponseDto
+> {
   constructor(
     @Inject('ITaskCommentRepository')
     private readonly commentRepo: ITaskCommentRepository,
@@ -35,9 +36,7 @@ export class CreateTaskCommentUseCase
     );
 
     if (!task || task.isDeleted) {
-      return Result.fail<CommentResponseDto>(
-        'Task not found or access denied',
-      );
+      return Result.fail<CommentResponseDto>('Task not found or access denied');
     }
 
     const commentOrError = TaskComment.create({
@@ -60,21 +59,17 @@ export class CreateTaskCommentUseCase
     if (assigneeId && assigneeId !== authorId) {
       await this.notificationService.notify({
         recipientId: assigneeId,
-        type: 'COMMENT_ADDED' as any,
+        type: 'COMMENT_ADDED',
         title: 'New Comment on Task',
         body: `A new comment was added to "${task.title}"`,
         metadata: { taskId: task.id, commentId: comment.id },
       });
     }
 
-    if (
-      creatorId &&
-      creatorId !== authorId &&
-      creatorId !== assigneeId
-    ) {
+    if (creatorId && creatorId !== authorId && creatorId !== assigneeId) {
       await this.notificationService.notify({
         recipientId: creatorId,
-        type: 'COMMENT_ADDED' as any,
+        type: 'COMMENT_ADDED',
         title: 'New Comment on Task',
         body: `A new comment was added to a task you created "${task.title}"`,
         metadata: { taskId: task.id, commentId: comment.id },
