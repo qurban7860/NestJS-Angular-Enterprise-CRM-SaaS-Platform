@@ -1,6 +1,6 @@
 # Engineering Roadmap
 
-Last reviewed: 2026-11-30
+Last reviewed: 2026-12-02
 
 ## Scope
 
@@ -65,17 +65,19 @@ The repository-wide lint baseline is therefore not clean. The workflow now uses 
 
 ## CI findings (2026-11-27)
 
-The incremental lint workflow ran on a documentation/configuration-only PR update and skipped lint because no TypeScript source files changed. The hosted run (run #4) passed dependency installation, Prisma generation, NestJS build, and all 8 unit tests. This did not validate ESLint against a source file.
+The incremental lint workflow ran on a documentation/configuration-only PR update and skipped lint because no TypeScript source files changed. The hosted run (run #4) passed dependency installation, Prisma generation, and all 8 unit tests. This did not validate ESLint against a source file.
 
 ## CI findings (2026-11-28)
 
 The merged PR #1 adds organization-scoped contact retrieval at the Prisma query boundary and regression tests for cross-organization contact reads, updates, and deletes. Hosted validation completed successfully in run #7.
 
-## Security review (2026-11-30)
+## Security review (2026-11-30; PR #3 merged 2026-12-01)
 
 A review found that task-comment read and create operations checked permissions but did not verify that the parent task belonged to the authenticated user's organization. The task repository exposed only an ID-only lookup, and the comments controller did not pass the authenticated organization into either use case.
 
-The current PR adds an explicit `findByIdForOrganization` repository query (`id` + `orgId`), passes the authenticated organization through both comment endpoints, rejects missing, foreign, and soft-deleted tasks before reading or creating comments, and adds regression tests for the Prisma query and both use-case denial paths. Hosted validation is pending.
+PR #3 added an explicit `findByIdForOrganization` repository query (`id` + `orgId`), passed the authenticated organization through both comment endpoints, rejected missing, foreign, and soft-deleted tasks before reading or creating comments, and added regression tests for the Prisma query and denial paths.
+
+Hosted Backend CI run #10 passed dependency installation, Prisma generation, NestJS build, and 21 unit tests across 7 suites. Incremental ESLint reported one Prettier error in `list-comments.use-case.ts` and one unused `eslint-disable` warning in `prisma-task.repository.ts`. PR #3 was subsequently merged; the merge does not establish that these lint findings were corrected or that a clean post-merge backend CI run occurred. Verify the default-branch checks and resolve any remaining lint debt before treating this validation gate as green.
 
 Deal lookup still uses an ID-only repository query followed by an application-layer organization check; it remains a separate defense-in-depth follow-up.
 
