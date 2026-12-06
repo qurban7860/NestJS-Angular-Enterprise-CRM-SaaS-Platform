@@ -11,7 +11,9 @@ describe('UpdateTaskStatusUseCase', () => {
   let notify: jest.Mock;
   let useCase: UpdateTaskStatusUseCase;
 
-  const createTask = (overrides: { orgId?: string; isDeleted?: boolean } = {}) =>
+  const createTask = (
+    overrides: { orgId?: string; isDeleted?: boolean } = {},
+  ) =>
     Task.create(
       {
         title: 'Prepare proposal',
@@ -58,18 +60,12 @@ describe('UpdateTaskStatusUseCase', () => {
 
     expect(result.isSuccess).toBe(true);
     expect(result.getValue().status).toBe('IN_PROGRESS');
-    expect(taskRepo.findByIdForOrganization).toHaveBeenNthCalledWith(
-      1,
-      taskId,
-      organizationId,
-    );
-    expect(taskRepo.findByIdForOrganization).toHaveBeenNthCalledWith(
-      2,
-      taskId,
-      organizationId,
-    );
-    expect(taskRepo.findById).not.toHaveBeenCalled();
-    expect(taskRepo.save).toHaveBeenCalledWith(task);
+    expect(taskRepo.findByIdForOrganization.mock.calls).toEqual([
+      [taskId, organizationId],
+      [taskId, organizationId],
+    ]);
+    expect(taskRepo.findById.mock.calls).toHaveLength(0);
+    expect(taskRepo.save.mock.calls).toEqual([[task]]);
   });
 
   it('does not update a task when the organization-scoped lookup finds no record', async () => {
@@ -82,8 +78,8 @@ describe('UpdateTaskStatusUseCase', () => {
     });
 
     expect(result.isFailure).toBe(true);
-    expect(taskRepo.save).not.toHaveBeenCalled();
-    expect(notify).not.toHaveBeenCalled();
+    expect(taskRepo.save.mock.calls).toHaveLength(0);
+    expect(notify.mock.calls).toHaveLength(0);
   });
 
   it('does not update a soft-deleted task', async () => {
@@ -98,8 +94,8 @@ describe('UpdateTaskStatusUseCase', () => {
     });
 
     expect(result.isFailure).toBe(true);
-    expect(taskRepo.save).not.toHaveBeenCalled();
-    expect(notify).not.toHaveBeenCalled();
+    expect(taskRepo.save.mock.calls).toHaveLength(0);
+    expect(notify.mock.calls).toHaveLength(0);
   });
 
   it('retains a defensive organization check if a repository returns a foreign task', async () => {
@@ -114,6 +110,6 @@ describe('UpdateTaskStatusUseCase', () => {
     });
 
     expect(result.isFailure).toBe(true);
-    expect(taskRepo.save).not.toHaveBeenCalled();
+    expect(taskRepo.save.mock.calls).toHaveLength(0);
   });
 });
