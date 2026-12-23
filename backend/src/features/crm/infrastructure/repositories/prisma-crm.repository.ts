@@ -171,9 +171,9 @@ export class PrismaCRMRepository implements ICRMRepository {
   }
 
   // ── Deal ──────────────────────────────────────────────────
-  async findDealById(id: string): Promise<Deal | null> {
-    const raw = await this.prisma.deal.findUnique({
-      where: { id },
+  async findDealById(id: string, orgId: string): Promise<Deal | null> {
+    const raw = await this.prisma.deal.findFirst({
+      where: { id, orgId, isDeleted: false },
       include: {
         contact: { select: { id: true, firstName: true, lastName: true } },
       },

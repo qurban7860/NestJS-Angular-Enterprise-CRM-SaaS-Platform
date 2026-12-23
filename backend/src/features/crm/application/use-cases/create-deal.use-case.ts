@@ -34,7 +34,7 @@ export class CreateDealUseCase implements UseCase<CreateDealDto, DealResponseDto
     await this.crmRepo.saveDeal(deal);
 
     // Fetch the deal with relations
-    const savedDeal = await this.crmRepo.findDealById(deal.id);
+    const savedDeal = await this.crmRepo.findDealById(deal.id, request.orgId!);
     if (!savedDeal) return Result.fail<DealResponseDto>("Failed to retrieve created deal");
 
     return Result.ok<DealResponseDto>({

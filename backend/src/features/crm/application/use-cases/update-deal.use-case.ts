@@ -25,7 +25,7 @@ export class UpdateDealUseCase {
   ) {}
 
   async execute(req: UpdateDealRequest): Promise<Result<DealResponseDto>> {
-    const deal = await this.crmRepo.findDealById(req.id);
+    const deal = await this.crmRepo.findDealById(req.id, req.orgId);
     if (!deal || deal.orgId !== req.orgId || deal.isDeleted) {
       return Result.fail('Deal not found or access denied');
     }
@@ -44,7 +44,7 @@ export class UpdateDealUseCase {
     await this.crmRepo.saveDeal(deal);
 
     // Fetch the deal with relations
-    const savedDeal = await this.crmRepo.findDealById(deal.id);
+    const savedDeal = await this.crmRepo.findDealById(deal.id, req.orgId);
     if (!savedDeal) return Result.fail<DealResponseDto>("Failed to retrieve updated deal");
 
     const dto = new DealResponseDto();

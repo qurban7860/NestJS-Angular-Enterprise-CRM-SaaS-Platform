@@ -21,10 +21,10 @@ export class UpdateDealStageUseCase implements UseCase<UpdateDealStageRequest, D
   ) {}
 
   async execute(request: UpdateDealStageRequest): Promise<Result<DealResponseDto>> {
-    const deal = await this.crmRepo.findDealById(request.dealId);
+    const deal = await this.crmRepo.findDealById(request.dealId, request.orgId);
 
-    if (!deal) {
-      return Result.fail<DealResponseDto>("Deal not found");
+    if (!deal || deal.orgId !== request.orgId || deal.isDeleted) {
+      return Result.fail<DealResponseDto>("Deal not found or access denied");
     }
 
     if (deal.orgId !== request.orgId) {
@@ -48,7 +48,7 @@ export class UpdateDealStageUseCase implements UseCase<UpdateDealStageRequest, D
     }
 
     // Fetch the deal with relations
-    const savedDeal = await this.crmRepo.findDealById(deal.id);
+    const savedDeal = await this.crmRepo.findDealById(deal.id, request.orgId);
     if (!savedDeal) return Result.fail<DealResponseDto>("Failed to retrieve updated deal");
 
     return Result.ok<DealResponseDto>({

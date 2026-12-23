@@ -16,7 +16,7 @@ export class GetDealUseCase {
   ) {}
 
   async execute(req: GetDealRequest): Promise<Result<DealResponseDto>> {
-    const deal = await this.crmRepo.findDealById(req.id);
+    const deal = await this.crmRepo.findDealById(req.id, req.orgId);
     if (!deal || deal.orgId !== req.orgId || deal.isDeleted) {
       return Result.fail('Deal not found or access denied');
     }
