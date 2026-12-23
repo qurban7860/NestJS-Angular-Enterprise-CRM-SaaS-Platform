@@ -20,4 +20,27 @@ describe('PrismaCRMRepository', () => {
       },
     });
   });
+
+  it('scopes deal lookup by deal id, organization id, and active status', async () => {
+    const findFirst = jest.fn().mockResolvedValue(null);
+    const prisma = {
+      deal: {
+        findFirst,
+      },
+    } as unknown as PrismaService;
+    const repository = new PrismaCRMRepository(prisma);
+
+    await repository.findDealById('deal-a', 'org-a');
+
+    expect(findFirst).toHaveBeenCalledWith({
+      where: {
+        id: 'deal-a',
+        orgId: 'org-a',
+        isDeleted: false,
+      },
+      include: {
+        contact: { select: { id: true, firstName: true, lastName: true } },
+      },
+    });
+  });
 });

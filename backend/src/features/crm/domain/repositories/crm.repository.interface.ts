@@ -20,7 +20,7 @@ export interface ICRMRepository {
   saveCompany(company: Company): Promise<void>;
 
   // Deal
-  findDealById(id: string): Promise<Deal | null>;
+  findDealById(id: string, orgId: string): Promise<Deal | null>;
   findDealsByOrgId(orgId: string): Promise<Deal[]>;
   searchDeals(orgId: string, query: string): Promise<Deal[]>;
   saveDeal(deal: Deal): Promise<void>;
