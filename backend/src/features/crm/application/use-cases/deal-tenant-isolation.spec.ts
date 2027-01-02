@@ -87,7 +87,8 @@ describe('deal tenant isolation', () => {
 
   it('does not delete a deal from another organization', async () => {
     const foreignDeal = createDeal(organizationB);
-    const { repository, findDealById, saveDeal } = createRepository(foreignDeal);
+    const { repository, findDealById, saveDeal } =
+      createRepository(foreignDeal);
 
     const result = await new DeleteDealUseCase(repository).execute({
       id: foreignDeal.id,
@@ -118,7 +119,9 @@ describe('deal tenant isolation', () => {
     const deal = createDeal(organizationA);
     const { repository, findDealsByOrgId } = createRepository(deal);
 
-    const result = await new ListDealsUseCase(repository).execute(organizationA);
+    const result = await new ListDealsUseCase(repository).execute(
+      organizationA,
+    );
 
     expect(findDealsByOrgId).toHaveBeenCalledWith(organizationA);
     expect(result.isSuccess).toBe(true);
